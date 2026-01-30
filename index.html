@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>阿嶺的心意商店</title>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap');
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #f3f4f6;
+            -webkit-tap-highlight-color: transparent; /* 移除觸控高亮 */
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .animate-fade-in > div {
+            animation: fadeIn 0.2s ease-out;
+        }
+        /* 自定義捲軸 */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo, useRef } = React;
+
+        // 圖標組件
+        const Icon = ({ name, size = 20, className = "" }) => {
+            const lucideIcon = window.lucide?.icons?.[name];
+            if (!lucideIcon) return null;
+            
+            // 手動映射圖標以確保在單一檔案環境中正常顯示
+            if (name === 'Search') return (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            );
+            if (name === 'Coins') return (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="8" cy="8" r="6"></circle><path d="M18.09 10.37A6 6 0 1 1 10.34 18"></path><path d="M7 6h1v4"></path><path d="m16.71 13.88.7.71-2.82 2.82"></path></svg>
+            );
+            if (name === 'Sun') return (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>
+            );
+            if (name === 'Upload') return (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            );
+            if (name === 'UserPlus') return (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>
+            );
+             if (name === 'X') return (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            );
+            if (name === 'Trash2') return (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+            );
+            if (name === 'BarChart2') return (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+            );
+            if (name === 'Eraser') return (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"></path><path d="M22 21H7"></path><path d="m5 11 9 9"></path></svg>
+            );
+            if (name === 'ClipboardList') return (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="M9 12h6"></path><path d="M9 16h6"></path><path d="M9 20h6"></path></svg>
+            );
+             if (name === 'CheckCircle2') return (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>
+            );
+             if (name === 'ArrowLeft') return (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
+            );
+            if (name === 'Users') return (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            );
+            if (name === 'Save') return (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+            );
+            if (name === 'FolderOpen') return (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="m6 14 1.45-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.55 6a2 2 0 0 1-1.94 1.5H4a2 2 0 0 1-2-2V5c0-1.1.9-2 2-2h3.93a2 2 0 0 1 1.66.9l.82 1.2a2 2 0 0 0 1.66.9H18a2 2 0 0 1 2 2v2"></path></svg>
+            );
+            if (name === 'Plus') return (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            );
+            if (name === 'Landmark') return (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="3" y1="22" x2="21" y2="22"></line><line x1="6" y1="18" x2="6" y2="11"></line><line x1="10" y1="18" x2="10" y2="11"></line><line x1="14" y1="18" x2="14" y2="11"></line><line x1="18" y1="18" x2="18" y2="11"></line><polygon points="12 2 20 7 4 7"></polygon></svg>
+            );
+            if (name === 'Info') return (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+            );
+            return null;
+        };
+
+        // 初始任務資料庫
+        const INITIAL_MISSIONS = [
+            // 主線：六道光的試煉
+            { id: 'm1', cat: 'main', title: '心之語的回響', rewards: { kindness: 3, gold: 2 }, desc: '覺察內心、語言化感受 (引導NPC: 里薩恩)' },
+            { id: 'm2', cat: 'main', title: '心之歌的覺醒', rewards: { kindness: 2, gold: 2 }, desc: '聆聽道歌、分享體悟 (引導NPC: 芙蕾雅)' },
+            { id: 'm3', cat: 'main', title: '塵土之路', rewards: { kindness: 2, gold: 2 }, desc: '清掃街道、修復土地 (引導NPC: 嶺塵)' },
+            { id: 'm4', cat: 'main', title: '色彩的記憶', rewards: { kindness: 3, gold: 5 }, desc: '牆面彩繪、修復記憶 (引導NPC: 彩蘭)' },
+            { id: 'm5', cat: 'main', title: '笑聲的律動', rewards: { kindness: 2, gold: 1 }, desc: '唱跳快樂操 (引導NPC: 伊蓮娜)' },
+            { id: 'm6', cat: 'main', title: '影子的足跡', rewards: { kindness: 2, gold: 1 }, desc: '觀察善行、許下承諾 (引導NPC: 影光編者)' },
+            
+            // 支線：雜貨商的委託
+            { id: 's1', cat: 'side', title: '歌聲悠揚', rewards: { kindness: 6, gold: 10 }, desc: '找兩個夥伴一同唱一首歌給全村聽' },
+            { id: 's2', cat: 'side', title: '鬼牌大戰', rewards: { kindness: 6, gold: 3 }, desc: '找3個夥伴玩抽鬼牌遊戲' },
+            { id: 's3', cat: 'side', title: '友誼之橋', rewards: { kindness: 2, gold: 2 }, desc: '認識三個新朋友 (互相自我介紹：年級/興趣/星座)' },
+            { id: 's4', cat: 'side', title: '美好合影', rewards: { kindness: 3, gold: 2 }, desc: '找至少兩個夥伴及一位同行者一同合照' },
+            { id: 's5', cat: 'side', title: '團隊合唱', rewards: { kindness: 10, gold: 7 }, desc: '整組小組一起唱一首歌給全村聽' },
+            { id: 's6', cat: 'side', title: '快樂共舞', rewards: { kindness: 5, gold: 2 }, desc: '找至少2位夥伴一起跳一首快樂操' },
+            { id: 's7', cat: 'side', title: '大聲感謝', rewards: { kindness: 5, gold: 2 }, desc: '分享兩件感謝的事情 (需拿麥克風說出)' },
+            { id: 's8', cat: 'side', title: '教室守護者', rewards: { kindness: 15, gold: 5 }, desc: '幫忙打掃教室' },
+            { id: 's9', cat: 'side', title: '廁所清潔隊', rewards: { kindness: 15, gold: 5 }, desc: '幫忙打掃廁所' },
+            { id: 's10', cat: 'side', title: '幽默大師', rewards: { kindness: 5, gold: 1 }, desc: '上台講一個笑話' },
+            { id: 's11', cat: 'side', title: '心得分享', rewards: { kindness: 7, gold: 3 }, desc: '上台分享上課的心得' },
+            { id: 's12', cat: 'side', title: '扮醜挑戰', rewards: { kindness: 5, gold: 1 }, desc: '找兩位夥伴一起扮醜合照' },
+            { id: 's13', cat: 'side', title: '猜拳贏阿嶺', rewards: { kindness: 2, gold: 0 }, desc: '猜拳贏「阿嶺」(三戰兩勝)' },
+            { id: 's14', cat: 'side', title: '名字記憶王', rewards: { kindness: 3, gold: 1 }, desc: '記住並唸出全組的名字 (包含同行者)' },
+        ];
+
+        // 預設資料
+        const INITIAL_PLAYERS = [];
+
+        const App = () => {
+            const [players, setPlayers] = useState(() => {
+                const saved = localStorage.getItem('ahLingShopPlayers');
+                return saved ? JSON.parse(saved) : INITIAL_PLAYERS;
+            });
+            const [missions, setMissions] = useState(() => {
+                const saved = localStorage.getItem('ahLingShopMissions');
+                return saved ? JSON.parse(saved) : INITIAL_MISSIONS;
+            });
+            // 新增：組別獨立積分（公積金）
+            const [groupFunds, setGroupFunds] = useState(() => {
+                const saved = localStorage.getItem('ahLingShopGroupFunds');
+                return saved ? JSON.parse(saved) : {};
+            });
+
+            const [searchTerm, setSearchTerm] = useState('');
+            const [selectedPlayer, setSelectedPlayer] = useState(null);
+            const [showImportModal, setShowImportModal] = useState(false);
+            const [showStatsModal, setShowStatsModal] = useState(false);
+            const [showIOSWarning, setShowIOSWarning] = useState(false);
+            
+            // 任務相關狀態
+            const [showMissionModal, setShowMissionModal] = useState(false);
+            const [activeMission, setActiveMission] = useState(null); // 當前選中的任務
+            const [missionTab, setMissionTab] = useState('main'); // main 或 side
+            const [missionPlayerSearch, setMissionPlayerSearch] = useState('');
+            const [selectedMissionPlayers, setSelectedMissionPlayers] = useState([]); // 用於任務多選玩家 ID
+            
+            // 新增任務狀態
+            const [showAddMissionModal, setShowAddMissionModal] = useState(false);
+            const [newMissionData, setNewMissionData] = useState({
+                title: '',
+                cat: 'side',
+                desc: '',
+                kindness: 1,
+                gold: 1
+            });
+
+            // 組別發放相關狀態
+            const [showGroupDistributeModal, setShowGroupDistributeModal] = useState(false);
+            const [selectedGroupForDistribute, setSelectedGroupForDistribute] = useState('');
+            
+            const [importText, setImportText] = useState('');
+            
+            // 交易相關狀態
+            const [tradeAmount, setTradeAmount] = useState('');
+            const [tradeType, setTradeType] = useState('gold');
+
+            // 讀檔用的 ref
+            const fileInputRef = useRef(null);
+
+            useEffect(() => {
+                localStorage.setItem('ahLingShopPlayers', JSON.stringify(players));
+            }, [players]);
+
+            useEffect(() => {
+                localStorage.setItem('ahLingShopMissions', JSON.stringify(missions));
+            }, [missions]);
+
+            useEffect(() => {
+                localStorage.setItem('ahLingShopGroupFunds', JSON.stringify(groupFunds));
+            }, [groupFunds]);
+
+            // 檢查是否為 iOS 裝置
+            useEffect(() => {
+                const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+                if (isIOS) {
+                    setShowIOSWarning(true);
+                }
+            }, []);
+
+            // 搜尋過濾
+            const filteredPlayers = useMemo(() => {
+                return players.filter(p => 
+                    p.name.includes(searchTerm) || 
+                    (p.nickname && p.nickname.includes(searchTerm)) ||
+                    p.group.includes(searchTerm)
+                );
+            }, [players, searchTerm]);
+
+            // 任務用玩家搜尋
+            const filteredMissionPlayers = useMemo(() => {
+                return players.filter(p => 
+                    p.name.includes(missionPlayerSearch) || 
+                    (p.nickname && p.nickname.includes(missionPlayerSearch)) ||
+                    p.group.includes(missionPlayerSearch)
+                );
+            }, [players, missionPlayerSearch]);
+
+            // 組別統計邏輯 (整合個人加總與公積金)
+            const groupStats = useMemo(() => {
+                const stats = {};
+                // 1. 計算成員個人總和
+                players.forEach(p => {
+                    const group = p.group || '未分組';
+                    if (!stats[group]) {
+                        stats[group] = { 
+                            name: group, 
+                            memberGold: 0, 
+                            memberKindness: 0, 
+                            count: 0,
+                            fundGold: groupFunds[group]?.gold || 0,
+                            fundKindness: groupFunds[group]?.kindness || 0
+                        };
+                    }
+                    stats[group].memberGold += p.gold;
+                    stats[group].memberKindness += p.kindness;
+                    stats[group].count += 1;
+                });
+                
+                // 2. 確保即使沒有成員的組別（但有公積金）也會顯示
+                Object.keys(groupFunds).forEach(groupName => {
+                     if (!stats[groupName]) {
+                        stats[groupName] = {
+                            name: groupName,
+                            memberGold: 0,
+                            memberKindness: 0,
+                            count: 0,
+                            fundGold: groupFunds[groupName].gold || 0,
+                            fundKindness: groupFunds[groupName].kindness || 0
+                        };
+                     } else {
+                         // 確保公積金數據最新
+                         stats[groupName].fundGold = groupFunds[groupName].gold || 0;
+                         stats[groupName].fundKindness = groupFunds[groupName].kindness || 0;
+                     }
+                });
+
+                return Object.values(stats);
+            }, [players, groupFunds]);
+
+            // 開啟組別發放 Modal
+            const openGroupModal = () => {
+                // 如果沒有選定組別，預設選第一個
+                if (groupStats.length > 0 && !selectedGroupForDistribute) {
+                    setSelectedGroupForDistribute(groupStats[0].name);
+                }
+                setShowGroupDistributeModal(true);
+            };
+
+            // 處理玩家刪除
+            const handleDeletePlayer = (e, player) => {
+                e.stopPropagation(); // 防止觸發卡片點擊事件
+                if (confirm(`⚠️ 警告：確定要刪除玩家「${player.name}」嗎？\n\n此動作將永久刪除該玩家的所有資料（金幣與善意之光），且無法復原！`)) {
+                    setPlayers(prev => prev.filter(p => p.id !== player.id));
+                }
+            };
+
+            // 處理任務刪除
+            const handleDeleteMission = (e, id) => {
+                e.stopPropagation(); // 防止觸發任務點擊
+                if(confirm('確定要刪除此任務嗎？')) {
+                    setMissions(prev => prev.filter(m => m.id !== id));
+                    // 如果剛好刪除的是正在檢視的任務，關閉檢視
+                    if (activeMission && activeMission.id === id) {
+                        setActiveMission(null);
+                    }
+                }
+            };
+
+            // 存檔功能 (升級版)
+            const saveProgress = () => {
+                const data = {
+                    version: 2,
+                    date: new Date().toISOString(),
+                    players,
+                    missions,
+                    groupFunds
+                };
+                const dataStr = JSON.stringify(data, null, 2);
+                const blob = new Blob([dataStr], { type: "application/json" });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                const date = new Date().toISOString().slice(0, 10);
+                link.download = `阿嶺心意商店_完整存檔_${date}.json`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+            };
+
+            // 讀檔功能
+            const loadProgress = () => {
+                fileInputRef.current?.click();
+            };
+
+            // 處理檔案讀取 (相容舊版)
+            const handleFileLoad = (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    try {
+                        const loadedData = JSON.parse(event.target.result);
+                        
+                        if (Array.isArray(loadedData)) {
+                            // 舊版存檔 (只有玩家陣列)
+                            if (confirm(`檢測到舊版存檔格式（僅含玩家資料）。\n確定要讀取嗎？這將覆蓋目前的 ${players.length} 位玩家資料。`)) {
+                                setPlayers(loadedData);
+                                alert('✅ 舊版進度讀取成功！');
+                            }
+                        } else if (loadedData.players) {
+                            // 新版存檔 (完整物件)
+                            if (confirm(`確定要讀取完整進度檔嗎？\n這將覆蓋目前的玩家、任務與公積金狀態。`)) {
+                                setPlayers(loadedData.players || []);
+                                if (loadedData.missions) setMissions(loadedData.missions);
+                                if (loadedData.groupFunds) setGroupFunds(loadedData.groupFunds);
+                                alert('✅ 完整進度讀取成功！');
+                            }
+                        } else {
+                            alert('❌ 檔案格式錯誤：無法識別的存檔內容。');
+                        }
+                    } catch (error) {
+                        alert('❌ 讀取失敗：檔案可能已損毀。');
+                        console.error(error);
+                    }
+                    e.target.value = ''; // 重置以允許重複讀取同檔名
+                };
+                reader.readAsText(file);
+            };
+
+            // 處理新增任務
+            const handleAddMission = () => {
+                if (!newMissionData.title.trim()) {
+                    alert('請輸入任務名稱');
+                    return;
+                }
+                const newId = 'custom_' + Date.now();
+                const mission = {
+                    id: newId,
+                    cat: newMissionData.cat,
+                    title: newMissionData.title,
+                    desc: newMissionData.desc || '自訂任務',
+                    rewards: {
+                        kindness: parseInt(newMissionData.kindness) || 0,
+                        gold: parseInt(newMissionData.gold) || 0
+                    }
+                };
+                setMissions(prev => [mission, ...prev]);
+                setShowAddMissionModal(false);
+                setNewMissionData({ title: '', cat: 'side', desc: '', kindness: 1, gold: 1 });
+                setMissionTab(newMissionData.cat);
+                alert('任務新增成功！');
+            };
+
+            // 組別資金操作 (公積金)
+            const handleGroupFundTransaction = (action) => {
+                if (!selectedGroupForDistribute || !tradeAmount) return;
+                const amount = parseInt(tradeAmount);
+                if (isNaN(amount) || amount <= 0) { alert('請輸入有效數字'); return; }
+                
+                setGroupFunds(prev => {
+                    const currentGroup = prev[selectedGroupForDistribute] || { gold: 0, kindness: 0 };
+                    let currentVal = tradeType === 'gold' ? (currentGroup.gold || 0) : (currentGroup.kindness || 0);
+                    
+                    if (action === 'deduct') {
+                        if (currentVal < amount) {
+                            alert('❌ 公積金餘額不足！無法扣除。');
+                            return prev;
+                        }
+                        currentVal -= amount;
+                    } else {
+                        currentVal += amount;
+                    }
+
+                    return {
+                        ...prev,
+                        [selectedGroupForDistribute]: {
+                            ...currentGroup,
+                            [tradeType]: currentVal
+                        }
+                    };
+                });
+                
+                setTradeAmount('');
+                // alert('公積金更新成功！'); 
+            };
+
+            // 組別成員批量操作
+            const handleGroupMemberTransaction = (action) => {
+                if (!selectedGroupForDistribute || !tradeAmount) {
+                    alert('請選擇組別並輸入數量');
+                    return;
+                }
+                
+                const amount = parseInt(tradeAmount);
+                if (isNaN(amount) || amount <= 0) {
+                    alert('請輸入有效的數字');
+                    return;
+                }
+
+                const targetPlayers = players.filter(p => p.group === selectedGroupForDistribute);
+                if (targetPlayers.length === 0) {
+                     alert('該組別沒有玩家');
+                     return;
+                }
+
+                const actionText = action === 'add' ? '發放' : '扣除';
+                const currencyText = tradeType === 'gold' ? '金幣' : '善意之光';
+
+                if (action === 'deduct') {
+                     const insufficientPlayers = targetPlayers.filter(p => {
+                         const currentVal = tradeType === 'gold' ? p.gold : p.kindness;
+                         return currentVal < amount;
+                     });
+                     
+                     if (insufficientPlayers.length > 0) {
+                         const names = insufficientPlayers.map(p => p.name).join(', ');
+                         alert(`❌ 無法執行！以下成員個人帳戶餘額不足：\n${names}`);
+                         return;
+                     }
+                }
+
+                if(confirm(`確定要對「${selectedGroupForDistribute}」的 ${targetPlayers.length} 位成員\n每人${actionText} ${amount} ${currencyText} 嗎？`)) {
+                     setPlayers(prev => prev.map(p => {
+                        if (p.group === selectedGroupForDistribute) {
+                            let newStats = { ...p };
+                            if (tradeType === 'gold') {
+                                newStats.gold = action === 'add' ? p.gold + amount : p.gold - amount;
+                            } else {
+                                newStats.kindness = action === 'add' ? p.kindness + amount : p.kindness - amount;
+                            }
+                            return newStats;
+                        }
+                        return p;
+                    }));
+                    setTradeAmount('');
+                    alert('🎉 成員批量處理完成！');
+                }
+            };
+
+            // 一般交易 (個人)
+            const handleTransaction = (action) => {
+                if (!selectedPlayer || !tradeAmount) return;
+                
+                const amount = parseInt(tradeAmount);
+                if (isNaN(amount) || amount <= 0) {
+                    alert('請輸入有效的數字');
+                    return;
+                }
+
+                setPlayers(prev => prev.map(p => {
+                    if (p.id === selectedPlayer.id) {
+                        let newStats = { ...p };
+                        if (tradeType === 'gold') {
+                            if (action === 'deduct' && p.gold < amount) {
+                                alert('金幣不足！');
+                                return p;
+                            }
+                            newStats.gold = action === 'add' ? p.gold + amount : p.gold - amount;
+                        } else {
+                            if (action === 'deduct' && p.kindness < amount) {
+                                alert('善意之光不足！');
+                                return p;
+                            }
+                            newStats.kindness = action === 'add' ? p.kindness + amount : p.kindness - amount;
+                        }
+                        return newStats;
+                    }
+                    return p;
+                }));
+                
+                setTradeAmount('');
+            };
+
+            // 任務完成頒獎
+            const handleMissionComplete = () => {
+                if (!activeMission || selectedMissionPlayers.length === 0) return;
+
+                const { kindness, gold } = activeMission.rewards;
+                const count = selectedMissionPlayers.length;
+
+                if (confirm(`確定要頒發「${activeMission.title}」獎勵給選中的 ${count} 位玩家嗎？\n\n每人獲得：\n☀️ 善意之光 +${kindness}\n💰 金幣 +${gold}`)) {
+                    setPlayers(prev => prev.map(p => {
+                        if (selectedMissionPlayers.includes(p.id)) {
+                            return {
+                                ...p,
+                                kindness: p.kindness + kindness,
+                                gold: p.gold + gold
+                            };
+                        }
+                        return p;
+                    }));
+
+                    alert(`🎉 成功頒發獎勵給 ${count} 位玩家！`);
+                    setSelectedMissionPlayers([]);
+                    setActiveMission(null);
+                }
+            };
+
+            // 處理多選框
+            const toggleMissionPlayer = (id) => {
+                setSelectedMissionPlayers(prev => 
+                    prev.includes(id) ? prev.filter(pid => pid !== id) : [...prev, id]
+                );
+            };
+
+            const selectAllMissionPlayers = () => {
+                const allVisibleIds = filteredMissionPlayers.map(p => p.id);
+                const isAllSelected = allVisibleIds.every(id => selectedMissionPlayers.includes(id));
+                
+                if (isAllSelected) {
+                    setSelectedMissionPlayers(prev => prev.filter(id => !allVisibleIds.includes(id)));
+                } else {
+                    const newIds = allVisibleIds.filter(id => !selectedMissionPlayers.includes(id));
+                    setSelectedMissionPlayers(prev => [...prev, ...newIds]);
+                }
+            };
+
+            // 匯入與其他功能 (保持不變)
+            const handleImport = () => {
+                if (!importText.trim()) return;
+                const lines = importText.trim().split('\n');
+                const newPlayers = [];
+                let startIdx = 0;
+                if (lines[0].includes('組別') || lines[0].includes('本名')) startIdx = 1;
+
+                for (let i = startIdx; i < lines.length; i++) {
+                    const line = lines[i];
+                    const parts = line.split(/,|\t/).map(s => s.trim());
+                    if (parts.length >= 2) {
+                        newPlayers.push({
+                            id: Date.now() + i,
+                            group: parts[0] || '未分組',
+                            name: parts[1],
+                            nickname: parts[2] || '',
+                            kindness: 0,
+                            gold: 0
+                        });
+                    }
+                }
+
+                if (newPlayers.length > 0) {
+                    if(confirm(`準備新增 ${newPlayers.length} 位玩家，是否確認？`)) {
+                        setPlayers(prev => [...prev, ...newPlayers]);
+                        setImportText('');
+                        setShowImportModal(false);
+                    }
+                } else {
+                    alert('無法解析資料，請確認格式：組別, 本名, 暱稱');
+                }
+            };
+            
+            const handleFileUpload = (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (event) => setImportText(event.target.result);
+                reader.readAsText(file);
+            };
+
+            const handleResetKindness = () => {
+                if(confirm('⚠️ 警告：確定要將「所有玩家」的善意之光歸零嗎？')) {
+                    setPlayers(prev => prev.map(p => ({ ...p, kindness: 0 })));
+                    alert('已成功將所有善意之光歸零！');
+                }
+            };
+
+            const resetData = () => {
+                if(confirm('⛔️ 危險操作：確定要清除所有資料並重置為預設狀態嗎？\n(包含玩家、任務、公積金)')) {
+                    setPlayers(INITIAL_PLAYERS);
+                    setMissions(INITIAL_MISSIONS);
+                    setGroupFunds({});
+                    localStorage.removeItem('ahLingShopPlayers');
+                    localStorage.removeItem('ahLingShopMissions');
+                    localStorage.removeItem('ahLingShopGroupFunds');
+                }
+            };
+
+            return (
+                <div className="min-h-screen pb-12">
+                    {/* 隱藏的檔案讀取 Input */}
+                    <input 
+                        type="file" 
+                        accept=".json" 
+                        ref={fileInputRef} 
+                        style={{ display: 'none' }} 
+                        onChange={handleFileLoad} 
+                    />
+
+                    {/* iOS 提示橫幅 */}
+                    {showIOSWarning && (
+                        <div className="bg-blue-600 text-white px-4 py-3 relative flex items-center justify-between sticky top-0 z-50 shadow-md">
+                            <div className="flex items-center gap-2">
+                                <Icon name="Info" size={20} />
+                                <span className="text-sm font-medium">
+                                    建議使用 Safari 瀏覽器開啟，以確保存檔功能正常運作。
+                                </span>
+                            </div>
+                            <button 
+                                onClick={() => setShowIOSWarning(false)} 
+                                className="text-white/80 hover:text-white p-1"
+                            >
+                                <Icon name="X" size={18} />
+                            </button>
+                        </div>
+                    )}
+
+                    {/* Header */}
+                    <div className="bg-gradient-to-r from-purple-600 to-blue-600 text-white p-6 shadow-lg sticky top-0 z-40">
+                        <div className="max-w-6xl mx-auto flex flex-col xl:flex-row justify-between items-center gap-4">
+                            <div className="flex items-center gap-4">
+                                {/* Logo */}
+                                <img 
+                                    src="logo-02.png" 
+                                    alt="阿嶺商店 Logo" 
+                                    className="h-16 w-auto object-contain bg-white rounded-xl p-1 shadow-md border-2 border-purple-200"
+                                    onError={(e) => {
+                                        e.target.style.display = 'none';
+                                        const titleSpan = e.target.parentElement.querySelector('.fallback-emoji');
+                                        if (titleSpan) titleSpan.style.display = 'inline';
+                                    }}
+                                />
+                                {/* Fallback Emoji */}
+                                <span className="fallback-emoji text-4xl hidden">🏪</span>
+
+                                <div>
+                                    <h1 className="text-3xl font-bold">
+                                        阿嶺的心意商店
+                                    </h1>
+                                    <p className="text-purple-100 mt-1 opacity-90">任務、交易與榮耀的聚集地</p>
+                                </div>
+                            </div>
+                            
+                            {/* 功能按鈕區 */}
+                            <div className="flex flex-wrap gap-2 justify-center">
+                                <button 
+                                    onClick={() => setShowMissionModal(true)}
+                                    className="flex items-center gap-2 bg-gradient-to-r from-pink-500 to-orange-400 hover:from-pink-400 hover:to-orange-300 px-5 py-2 rounded-lg transition shadow-md border border-white/20 font-bold"
+                                >
+                                    <Icon name="ClipboardList" size={20} />
+                                    任務佈告欄
+                                </button>
+                                
+                                <button 
+                                    onClick={openGroupModal}
+                                    className="flex items-center gap-2 bg-teal-500 hover:bg-teal-400 px-4 py-2 rounded-lg transition shadow-sm border border-teal-400 font-bold"
+                                >
+                                    <Icon name="Users" size={18} />
+                                    組別管理
+                                </button>
+
+                                <button 
+                                    onClick={() => setShowStatsModal(true)}
+                                    className="flex items-center gap-2 bg-indigo-500 hover:bg-indigo-400 px-4 py-2 rounded-lg transition shadow-sm border border-indigo-400"
+                                >
+                                    <Icon name="BarChart2" size={18} />
+                                    統計
+                                </button>
+                                
+                                <button 
+                                    onClick={() => setShowImportModal(true)}
+                                    className="flex items-center gap-2 bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg transition"
+                                >
+                                    <Icon name="Upload" size={18} />
+                                    匯入
+                                </button>
+
+                                <button 
+                                    onClick={saveProgress}
+                                    className="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 px-4 py-2 rounded-lg transition shadow-sm border border-emerald-400 font-bold"
+                                    title="下載目前的進度存檔"
+                                >
+                                    <Icon name="Save" size={18} />
+                                    存檔
+                                </button>
+
+                                <button 
+                                    onClick={loadProgress}
+                                    className="flex items-center gap-2 bg-sky-500 hover:bg-sky-400 px-4 py-2 rounded-lg transition shadow-sm border border-sky-400 font-bold"
+                                    title="讀取先前的進度檔案"
+                                >
+                                    <Icon name="FolderOpen" size={18} />
+                                    讀檔
+                                </button>
+                                
+                                <button 
+                                    onClick={handleResetKindness}
+                                    className="flex items-center gap-2 bg-yellow-500/80 hover:bg-yellow-500 px-4 py-2 rounded-lg transition text-sm font-bold"
+                                    title="將所有人的善意之光歸零"
+                                >
+                                    <Icon name="Eraser" size={16} />
+                                    善意歸零
+                                </button>
+
+                                <button 
+                                    onClick={resetData}
+                                    className="flex items-center gap-2 bg-red-500/80 hover:bg-red-500 px-4 py-2 rounded-lg transition text-xs"
+                                    title="清除所有資料與名單"
+                                >
+                                    <Icon name="Trash2" size={16} />
+                                    重置
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="max-w-6xl mx-auto px-4 mt-8">
+                        {/* 搜尋列 */}
+                        <div className="relative mb-8">
+                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                                <Icon name="Search" />
+                            </div>
+                            <input
+                                type="text"
+                                className="block w-full pl-10 pr-3 py-4 border-2 border-gray-200 rounded-xl leading-5 bg-white placeholder-gray-400 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 sm:text-lg shadow-sm"
+                                placeholder="搜尋玩家姓名、暱稱或組別..."
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                            />
+                        </div>
+
+                        {/* 玩家列表 */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                            {filteredPlayers.map(player => (
+                                <div 
+                                    key={player.id}
+                                    onClick={() => setSelectedPlayer(player)}
+                                    className="bg-white rounded-xl shadow-md p-6 cursor-pointer card-hover border border-gray-100 transition duration-200 relative overflow-hidden group"
+                                >
+                                    {/* 刪除按鈕 (右上角) - iPad 優化：永遠顯示但淡化，桌機則維持 hover 顯示 */}
+                                    <button 
+                                        onClick={(e) => handleDeletePlayer(e, player)}
+                                        className="absolute top-2 right-2 p-2 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-full transition z-20 lg:opacity-0 lg:group-hover:opacity-100 opacity-100"
+                                        title="刪除玩家"
+                                    >
+                                        <Icon name="Trash2" size={18} />
+                                    </button>
+
+                                    <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-gray-50 to-gray-100 rounded-bl-full -mr-4 -mt-4 z-0"></div>
+                                    
+                                    <div className="relative z-10">
+                                        <div className="flex justify-between items-start mb-4">
+                                            <div>
+                                                <span className="inline-block px-2 py-1 text-xs font-semibold text-purple-600 bg-purple-100 rounded-md mb-2">
+                                                    {player.group}
+                                                </span>
+                                                <h3 className="text-xl font-bold text-gray-800">
+                                                    {player.name}
+                                                </h3>
+                                                {player.nickname && (
+                                                    <p className="text-sm text-gray-500">({player.nickname})</p>
+                                                )}
+                                            </div>
+                                            <div className="bg-blue-50 p-2 rounded-full text-blue-500">
+                                                <Icon name="UserPlus" size={20} />
+                                            </div>
+                                        </div>
+
+                                        <div className="space-y-3 mt-4">
+                                            <div className="flex items-center justify-between p-2 bg-yellow-50 rounded-lg border border-yellow-100">
+                                                <div className="flex items-center gap-2">
+                                                    <div className="text-yellow-500">
+                                                        <Icon name="Sun" />
+                                                    </div>
+                                                    <span className="text-gray-600 font-medium">善意之光</span>
+                                                </div>
+                                                <span className="text-xl font-bold text-yellow-600">{player.kindness}</span>
+                                            </div>
+                                            
+                                            <div className="flex items-center justify-between p-2 bg-amber-50 rounded-lg border border-amber-100">
+                                                <div className="flex items-center gap-2">
+                                                    <div className="text-amber-500">
+                                                        <Icon name="Coins" />
+                                                    </div>
+                                                    <span className="text-gray-600 font-medium">金幣</span>
+                                                </div>
+                                                <span className="text-xl font-bold text-amber-600">{player.gold}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* 任務佈告欄 Modal */}
+                    {showMissionModal && (
+                        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 animate-fade-in backdrop-blur-sm">
+                            <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full h-[85vh] flex flex-col relative overflow-hidden">
+                                
+                                {/* 頂部：標題與關閉 */}
+                                <div className="bg-gradient-to-r from-pink-600 to-orange-500 p-4 text-white flex justify-between items-center shrink-0">
+                                    <div className="flex items-center gap-2">
+                                        <button 
+                                            onClick={() => {
+                                                if (activeMission) {
+                                                    setActiveMission(null);
+                                                    setSelectedMissionPlayers([]);
+                                                } else {
+                                                    setShowMissionModal(false);
+                                                }
+                                            }}
+                                            className="hover:bg-white/20 p-1 rounded-full"
+                                        >
+                                            {activeMission ? <Icon name="ArrowLeft" /> : <Icon name="ClipboardList" />}
+                                        </button>
+                                        <h2 className="text-xl font-bold">
+                                            {activeMission ? `任務結算：${activeMission.title}` : '任務佈告欄'}
+                                        </h2>
+                                    </div>
+                                    <div className="flex gap-2">
+                                        {!activeMission && (
+                                            <button 
+                                                onClick={() => setShowAddMissionModal(true)}
+                                                className="bg-white/20 hover:bg-white/30 text-white p-1 rounded-lg transition"
+                                                title="新增臨時任務"
+                                            >
+                                                <Icon name="Plus" size={20} />
+                                            </button>
+                                        )}
+                                        <button onClick={() => setShowMissionModal(false)} className="hover:text-gray-200">
+                                            <Icon name="X" />
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {/* 內容區塊 */}
+                                <div className="flex-1 overflow-hidden flex flex-col">
+                                    {!activeMission ? (
+                                        // 1. 任務列表視圖
+                                        <div className="flex flex-col h-full">
+                                            {/* 分頁標籤 */}
+                                            <div className="flex border-b border-gray-200">
+                                                <button 
+                                                    onClick={() => setMissionTab('main')}
+                                                    className={`flex-1 py-4 font-bold text-center transition ${missionTab === 'main' ? 'text-pink-600 border-b-2 border-pink-600 bg-pink-50' : 'text-gray-500 hover:bg-gray-50'}`}
+                                                >
+                                                    六道光的試煉 (主線)
+                                                </button>
+                                                <button 
+                                                    onClick={() => setMissionTab('side')}
+                                                    className={`flex-1 py-4 font-bold text-center transition ${missionTab === 'side' ? 'text-orange-600 border-b-2 border-orange-600 bg-orange-50' : 'text-gray-500 hover:bg-gray-50'}`}
+                                                >
+                                                    雜貨商的委託 (支線)
+                                                </button>
+                                            </div>
+                                            
+                                            {/* 列表 */}
+                                            <div className="flex-1 overflow-y-auto p-4 bg-gray-50 custom-scrollbar">
+                                                <div className="grid gap-4">
+                                                    {missions.filter(m => m.cat === missionTab).map(mission => (
+                                                        <div key={mission.id} className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 group relative">
+                                                            
+                                                            {/* 任務刪除按鈕 - iPad 優化 */}
+                                                            <button 
+                                                                onClick={(e) => handleDeleteMission(e, mission.id)}
+                                                                className="absolute top-2 right-2 text-gray-300 hover:text-red-500 p-1 lg:opacity-0 lg:group-hover:opacity-100 opacity-100 transition"
+                                                                title="刪除此任務"
+                                                            >
+                                                                <Icon name="Trash2" size={18} />
+                                                            </button>
+
+                                                            <div className="flex-1">
+                                                                <h3 className="text-lg font-bold text-gray-800 flex items-center gap-2">
+                                                                    {mission.title}
+                                                                </h3>
+                                                                <p className="text-gray-600 text-sm mt-1">{mission.desc}</p>
+                                                                <div className="flex gap-3 mt-2 text-sm">
+                                                                    <span className="flex items-center gap-1 text-yellow-600 bg-yellow-50 px-2 py-0.5 rounded border border-yellow-200">
+                                                                        <Icon name="Sun" size={14} /> +{mission.rewards.kindness}
+                                                                    </span>
+                                                                    <span className="flex items-center gap-1 text-amber-600 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                                                                        <Icon name="Coins" size={14} /> +{mission.rewards.gold}
+                                                                    </span>
+                                                                </div>
+                                                            </div>
+                                                            <button 
+                                                                onClick={() => setActiveMission(mission)}
+                                                                className="bg-blue-600 text-white px-6 py-2 rounded-lg font-bold hover:bg-blue-700 transition shadow-sm w-full sm:w-auto mt-3 sm:mt-0"
+                                                            >
+                                                                發放獎勵
+                                                            </button>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        // 2. 玩家選擇視圖
+                                        <div className="flex flex-col h-full bg-gray-50">
+                                            {/* 任務摘要 */}
+                                            <div className="bg-white p-4 border-b border-gray-200 shadow-sm shrink-0">
+                                                <div className="flex flex-wrap gap-4 text-sm font-medium">
+                                                    <span className="text-gray-500">當前任務：</span>
+                                                    <span className="flex items-center gap-1 text-yellow-600">
+                                                        <Icon name="Sun" size={16} /> 善意 +{activeMission.rewards.kindness}
+                                                    </span>
+                                                    <span className="flex items-center gap-1 text-amber-600">
+                                                        <Icon name="Coins" size={16} /> 金幣 +{activeMission.rewards.gold}
+                                                    </span>
+                                                </div>
+                                            </div>
+
+                                            {/* 搜尋與全選 */}
+                                            <div className="p-4 flex gap-2 items-center bg-gray-100 shrink-0">
+                                                <div className="relative flex-1">
+                                                    <Icon name="Search" className="absolute left-3 top-3 text-gray-400" size={18} />
+                                                    <input 
+                                                        type="text" 
+                                                        className="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 outline-none text-base"
+                                                        placeholder="搜尋要頒獎的玩家..."
+                                                        value={missionPlayerSearch}
+                                                        onChange={(e) => setMissionPlayerSearch(e.target.value)}
+                                                    />
+                                                </div>
+                                                <button 
+                                                    onClick={selectAllMissionPlayers}
+                                                    className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 text-gray-700 font-medium whitespace-nowrap"
+                                                >
+                                                    全選/取消
+                                                </button>
+                                            </div>
+
+                                            {/* 玩家列表 */}
+                                            <div className="flex-1 overflow-y-auto p-4 custom-scrollbar">
+                                                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                                                    {filteredMissionPlayers.map(p => {
+                                                        const isSelected = selectedMissionPlayers.includes(p.id);
+                                                        return (
+                                                            <div 
+                                                                key={p.id}
+                                                                onClick={() => toggleMissionPlayer(p.id)}
+                                                                className={`p-3 rounded-lg border cursor-pointer flex items-center gap-3 transition ${isSelected ? 'bg-blue-50 border-blue-500 ring-1 ring-blue-500' : 'bg-white border-gray-200 hover:border-blue-300'}`}
+                                                            >
+                                                                <div className={`w-5 h-5 rounded border flex items-center justify-center ${isSelected ? 'bg-blue-500 border-blue-500 text-white' : 'border-gray-300 bg-white'}`}>
+                                                                    {isSelected && <Icon name="CheckCircle2" size={14} />}
+                                                                </div>
+                                                                <div>
+                                                                    <div className="font-bold text-gray-800">{p.name}</div>
+                                                                    <div className="text-xs text-gray-500">{p.group}</div>
+                                                                </div>
+                                                            </div>
+                                                        );
+                                                    })}
+                                                </div>
+                                            </div>
+
+                                            {/* 底部確認按鈕 */}
+                                            <div className="p-4 bg-white border-t border-gray-200 shrink-0 flex justify-between items-center">
+                                                <span className="text-gray-600 font-medium">
+                                                    已選擇 <span className="text-blue-600 font-bold text-lg">{selectedMissionPlayers.length}</span> 位玩家
+                                                </span>
+                                                <button 
+                                                    onClick={handleMissionComplete}
+                                                    disabled={selectedMissionPlayers.length === 0}
+                                                    className={`px-8 py-3 rounded-xl font-bold text-lg shadow-lg transition flex items-center gap-2 ${selectedMissionPlayers.length > 0 ? 'bg-gradient-to-r from-blue-600 to-blue-500 text-white hover:scale-105' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}`}
+                                                >
+                                                    <Icon name="CheckCircle2" />
+                                                    確認頒獎
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* 新增任務 Modal */}
+                    {showAddMissionModal && (
+                        <div className="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-[60] animate-fade-in">
+                            <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 relative">
+                                <button 
+                                    onClick={() => setShowAddMissionModal(false)}
+                                    className="absolute top-4 right-4 text-gray-400 hover:text-gray-600"
+                                >
+                                    <Icon name="X" />
+                                </button>
+                                
+                                <h2 className="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+                                    <Icon name="Plus" className="text-blue-600" />
+                                    新增臨時任務
+                                </h2>
+
+                                <div className="space-y-4">
+                                    {/* 1. 任務名稱 */}
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">任務名稱</label>
+                                        <input 
+                                            type="text" 
+                                            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-base"
+                                            placeholder="請輸入任務標題"
+                                            value={newMissionData.title}
+                                            onChange={(e) => setNewMissionData({...newMissionData, title: e.target.value})}
+                                        />
+                                    </div>
+
+                                    {/* 2. 任務類型 */}
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">分類</label>
+                                        <div className="flex bg-gray-100 p-1 rounded-lg">
+                                            <button 
+                                                className={`flex-1 py-2 rounded-md font-medium text-sm transition ${newMissionData.cat === 'main' ? 'bg-white text-pink-600 shadow-sm' : 'text-gray-500'}`}
+                                                onClick={() => setNewMissionData({...newMissionData, cat: 'main'})}
+                                            >
+                                                主線 (試煉)
+                                            </button>
+                                            <button 
+                                                className={`flex-1 py-2 rounded-md font-medium text-sm transition ${newMissionData.cat === 'side' ? 'bg-white text-orange-600 shadow-sm' : 'text-gray-500'}`}
+                                                onClick={() => setNewMissionData({...newMissionData, cat: 'side'})}
+                                            >
+                                                支線 (委託)
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    {/* 3. 說明 */}
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">任務說明 (選填)</label>
+                                        <textarea 
+                                            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none h-20 text-sm text-base"
+                                            placeholder="簡單描述任務內容..."
+                                            value={newMissionData.desc}
+                                            onChange={(e) => setNewMissionData({...newMissionData, desc: e.target.value})}
+                                        />
+                                    </div>
+
+                                    {/* 4. 獎勵 */}
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1 flex items-center gap-1">
+                                                <Icon name="Sun" size={14} className="text-yellow-500" /> 善意獎勵
+                                            </label>
+                                            <input 
+                                                type="number" 
+                                                inputMode="numeric"
+                                                pattern="[0-9]*"
+                                                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 outline-none text-center font-bold text-yellow-600 text-base"
+                                                min="0"
+                                                value={newMissionData.kindness}
+                                                onChange={(e) => setNewMissionData({...newMissionData, kindness: e.target.value})}
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1 flex items-center gap-1">
+                                                <Icon name="Coins" size={14} className="text-amber-500" /> 金幣獎勵
+                                            </label>
+                                            <input 
+                                                type="number" 
+                                                inputMode="numeric"
+                                                pattern="[0-9]*"
+                                                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 outline-none text-center font-bold text-amber-600 text-base"
+                                                min="0"
+                                                value={newMissionData.gold}
+                                                onChange={(e) => setNewMissionData({...newMissionData, gold: e.target.value})}
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <button 
+                                        onClick={handleAddMission}
+                                        className="w-full bg-blue-600 text-white font-bold py-3 rounded-xl hover:bg-blue-700 transition shadow-lg mt-4 flex items-center justify-center gap-2"
+                                    >
+                                        <Icon name="Plus" size={18} />
+                                        新增任務
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* 組別發放 Modal (新增) */}
+                    {showGroupDistributeModal && (
+                        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 animate-fade-in">
+                            <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 relative">
+                                <button 
+                                    onClick={() => {setShowGroupDistributeModal(false); setTradeAmount('');}}
+                                    className="absolute top-4 right-4 text-gray-400 hover:text-gray-600"
+                                >
+                                    <Icon name="X" />
+                                </button>
+                                
+                                <h2 className="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+                                    <Icon name="Users" className="text-teal-600" />
+                                    組別管理與發放
+                                </h2>
+
+                                <div className="space-y-4">
+                                    {/* 1. 選擇組別 */}
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-2">選擇目標組別</label>
+                                        <select 
+                                            value={selectedGroupForDistribute}
+                                            onChange={(e) => setSelectedGroupForDistribute(e.target.value)}
+                                            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 bg-white text-base"
+                                        >
+                                            {groupStats.map(g => (
+                                                <option key={g.name} value={g.name}>{g.name} ({g.count}人)</option>
+                                            ))}
+                                        </select>
+                                    </div>
+
+                                    {/* 2. 選擇貨幣 */}
+                                    <div className="flex bg-gray-100 p-1 rounded-lg">
+                                        <button 
+                                            className={`flex-1 py-2 rounded-md font-medium text-sm flex items-center justify-center gap-2 transition ${tradeType === 'gold' ? 'bg-white text-amber-600 shadow-sm' : 'text-gray-500'}`}
+                                            onClick={() => setTradeType('gold')}
+                                        >
+                                            <Icon name="Coins" size={16} /> 金幣
+                                        </button>
+                                        <button 
+                                            className={`flex-1 py-2 rounded-md font-medium text-sm flex items-center justify-center gap-2 transition ${tradeType === 'kindness' ? 'bg-white text-yellow-600 shadow-sm' : 'text-gray-500'}`}
+                                            onClick={() => setTradeType('kindness')}
+                                        >
+                                            <Icon name="Sun" size={16} /> 善意
+                                        </button>
+                                    </div>
+
+                                    {/* 3. 輸入數量 */}
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-2">數量</label>
+                                        <input 
+                                            type="number" 
+                                            inputMode="numeric"
+                                            pattern="[0-9]*"
+                                            value={tradeAmount}
+                                            onChange={(e) => setTradeAmount(e.target.value)}
+                                            className="w-full text-3xl font-bold text-center p-3 border-2 border-gray-200 rounded-xl focus:border-teal-500 focus:outline-none"
+                                            placeholder="0"
+                                            min="1"
+                                        />
+                                    </div>
+
+                                    {/* 4. 按鈕群組：分為個人發放 與 組別公積金 */}
+                                    <div className="grid grid-cols-2 gap-3 mt-4">
+                                        {/* 成員個人操作 */}
+                                        <div className="col-span-2 flex items-center gap-2 mb-1">
+                                            <div className="h-px bg-gray-200 flex-1"></div>
+                                            <span className="text-xs text-gray-400 font-bold uppercase">成員個人帳戶</span>
+                                            <div className="h-px bg-gray-200 flex-1"></div>
+                                        </div>
+                                        
+                                        <button 
+                                            onClick={() => handleGroupMemberTransaction('deduct')}
+                                            className="py-3 px-2 bg-red-50 text-red-600 font-bold rounded-lg hover:bg-red-100 transition border border-red-100 flex flex-col items-center justify-center"
+                                        >
+                                            <span className="text-sm">全員扣除 (懲罰)</span>
+                                        </button>
+                                        <button 
+                                            onClick={() => handleGroupMemberTransaction('add')}
+                                            className="py-3 px-2 bg-teal-50 text-teal-600 font-bold rounded-lg hover:bg-teal-100 transition border border-teal-100 flex flex-col items-center justify-center"
+                                        >
+                                            <span className="text-sm">全員發放 (獎勵)</span>
+                                        </button>
+
+                                        {/* 組別公積金操作 */}
+                                        <div className="col-span-2 flex items-center gap-2 mb-1 mt-2">
+                                            <div className="h-px bg-gray-200 flex-1"></div>
+                                            <span className="text-xs text-gray-400 font-bold uppercase">組別公積金</span>
+                                            <div className="h-px bg-gray-200 flex-1"></div>
+                                        </div>
+
+                                        <button 
+                                            onClick={() => handleGroupFundTransaction('deduct')}
+                                            className="py-3 px-2 bg-gray-100 text-gray-600 font-bold rounded-lg hover:bg-gray-200 transition border border-gray-200 flex flex-col items-center justify-center group"
+                                        >
+                                            <span className="text-sm lg:group-hover:text-red-600 text-gray-600">從公積金扣除</span>
+                                        </button>
+                                        <button 
+                                            onClick={() => handleGroupFundTransaction('add')}
+                                            className="py-3 px-2 bg-indigo-50 text-indigo-600 font-bold rounded-lg hover:bg-indigo-100 transition border border-indigo-100 flex flex-col items-center justify-center"
+                                        >
+                                            <span className="text-sm">存入公積金</span>
+                                        </button>
+                                    </div>
+                                    
+                                    {/* 顯示當前公積金餘額 */}
+                                    <div className="mt-2 text-center text-xs text-gray-500 bg-gray-50 p-2 rounded">
+                                        當前公積金：
+                                        <span className="text-yellow-600 font-bold ml-1 mr-2"><Icon name="Sun" size={10} className="inline"/> {(groupFunds[selectedGroupForDistribute]?.kindness || 0)}</span>
+                                        <span className="text-amber-600 font-bold"><Icon name="Coins" size={10} className="inline"/> {(groupFunds[selectedGroupForDistribute]?.gold || 0)}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* 組別統計 Modal */}
+                    {showStatsModal && (
+                        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 animate-fade-in">
+                            <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full p-6 relative max-h-[90vh] overflow-y-auto">
+                                <button onClick={() => setShowStatsModal(false)} className="absolute top-4 right-4 text-gray-400 hover:text-gray-600"><Icon name="X" /></button>
+                                <h2 className="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2"><Icon name="BarChart2" className="text-indigo-600" /> 組別資產統計</h2>
+                                <div className="overflow-x-auto">
+                                    <table className="w-full text-sm text-left text-gray-500">
+                                        <thead className="text-xs text-gray-700 uppercase bg-gray-50 border-b">
+                                            <tr>
+                                                <th className="px-4 py-3" rowSpan="2">組別</th>
+                                                <th className="px-4 py-3" rowSpan="2">人數</th>
+                                                <th className="px-4 py-2 text-center border-b border-gray-200 bg-blue-50/50" colSpan="2">成員個人總和</th>
+                                                <th className="px-4 py-2 text-center border-b border-gray-200 bg-indigo-50/50" colSpan="2">組別公積金 (獨立)</th>
+                                            </tr>
+                                            <tr>
+                                                <th className="px-4 py-2 text-right bg-blue-50/30 text-yellow-600">善意</th>
+                                                <th className="px-4 py-2 text-right bg-blue-50/30 text-amber-600">金幣</th>
+                                                <th className="px-4 py-2 text-right bg-indigo-50/30 text-yellow-700">善意</th>
+                                                <th className="px-4 py-2 text-right bg-indigo-50/30 text-amber-700">金幣</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {groupStats.map((stat) => (
+                                                <tr key={stat.name} className="bg-white border-b hover:bg-gray-50">
+                                                    <td className="px-4 py-4 font-medium text-gray-900">{stat.name}</td>
+                                                    <td className="px-4 py-4">{stat.count}</td>
+                                                    {/* 成員總和 */}
+                                                    <td className="px-4 py-4 text-right font-medium text-yellow-600 bg-blue-50/10">{stat.memberKindness}</td>
+                                                    <td className="px-4 py-4 text-right font-medium text-amber-600 bg-blue-50/10">{stat.memberGold}</td>
+                                                    {/* 公積金 */}
+                                                    <td className="px-4 py-4 text-right font-bold text-yellow-700 bg-indigo-50/10 border-l border-gray-100">{stat.fundKindness}</td>
+                                                    <td className="px-4 py-4 text-right font-bold text-amber-700 bg-indigo-50/10">{stat.fundGold}</td>
+                                                </tr>
+                                            ))}
+                                            <tr className="bg-gray-100 font-bold border-t-2 border-gray-300">
+                                                <td className="px-4 py-4">總計</td>
+                                                <td className="px-4 py-4">{groupStats.reduce((acc, c) => acc + c.count, 0)}</td>
+                                                <td className="px-4 py-4 text-right">{groupStats.reduce((acc, c) => acc + c.memberKindness, 0)}</td>
+                                                <td className="px-4 py-4 text-right">{groupStats.reduce((acc, c) => acc + c.memberGold, 0)}</td>
+                                                <td className="px-4 py-4 text-right border-l border-gray-300">{groupStats.reduce((acc, c) => acc + c.fundKindness, 0)}</td>
+                                                <td className="px-4 py-4 text-right">{groupStats.reduce((acc, c) => acc + c.fundGold, 0)}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* 交易 Modal (個人) */}
+                    {selectedPlayer && (
+                        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 animate-fade-in">
+                            <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 relative">
+                                <button onClick={() => {setSelectedPlayer(null); setTradeAmount('');}} className="absolute top-4 right-4 text-gray-400 hover:text-gray-600"><Icon name="X" /></button>
+                                <h2 className="text-2xl font-bold text-gray-800 mb-1">交易櫃台</h2>
+                                <p className="text-gray-500 mb-6">正在與 <span className="text-blue-600 font-bold">{selectedPlayer.name}</span> ({selectedPlayer.group}) 交易</p>
+                                <div className="flex bg-gray-100 p-1 rounded-lg mb-6">
+                                    <button className={`flex-1 py-2 rounded-md font-medium text-sm flex items-center justify-center gap-2 transition ${tradeType === 'gold' ? 'bg-white text-amber-600 shadow-sm' : 'text-gray-500'}`} onClick={() => setTradeType('gold')}><Icon name="Coins" size={16} /> 金幣 ({selectedPlayer.gold})</button>
+                                    <button className={`flex-1 py-2 rounded-md font-medium text-sm flex items-center justify-center gap-2 transition ${tradeType === 'kindness' ? 'bg-white text-yellow-600 shadow-sm' : 'text-gray-500'}`} onClick={() => setTradeType('kindness')}><Icon name="Sun" size={16} /> 善意 ({selectedPlayer.kindness})</button>
+                                </div>
+                                <div className="mb-6"><label className="block text-sm font-medium text-gray-700 mb-2">輸入數量</label><input type="number" inputMode="numeric" pattern="[0-9]*" value={tradeAmount} onChange={(e) => setTradeAmount(e.target.value)} className="w-full text-3xl font-bold text-center p-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:outline-none" placeholder="0" min="1" /></div>
+                                <div className="grid grid-cols-2 gap-4">
+                                    <button onClick={() => handleTransaction('deduct')} className="py-3 px-4 bg-red-50 text-red-600 font-bold rounded-xl hover:bg-red-100 transition border border-red-100 flex flex-col items-center"><span>扣除</span><span className="text-xs font-normal opacity-75">(花費/懲罰)</span></button>
+                                    <button onClick={() => handleTransaction('add')} className="py-3 px-4 bg-green-50 text-green-600 font-bold rounded-xl hover:bg-green-100 transition border border-green-100 flex flex-col items-center"><span>增加</span><span className="text-xs font-normal opacity-75">(儲值/獎勵)</span></button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* 匯入資料 Modal (保持原本邏輯) */}
+                    {showImportModal && (
+                        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+                            <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 relative">
+                                <button onClick={() => setShowImportModal(false)} className="absolute top-4 right-4 text-gray-400 hover:text-gray-600"><Icon name="X" /></button>
+                                <h2 className="text-2xl font-bold text-gray-800 mb-4">匯入客戶資料</h2>
+                                <div className="mb-4"><p className="text-sm text-gray-600 mb-2">方法 1: 上傳 CSV 檔案</p><input type="file" accept=".csv,.txt" onChange={handleFileUpload} className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" /></div>
+                                <div className="mb-4"><p className="text-sm text-gray-600 mb-2">方法 2: 直接從 Excel 複製貼上</p><textarea value={importText} onChange={(e) => setImportText(e.target.value)} placeholder={`格式範例：\n組別,本名,暱稱\n希望組,王小明,小明\n...`} className="w-full h-32 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm font-mono text-base"></textarea></div>
+                                <button onClick={handleImport} className="w-full bg-blue-600 text-white font-bold py-3 rounded-xl hover:bg-blue-700 transition shadow-lg shadow-blue-200">確認匯入</button>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
